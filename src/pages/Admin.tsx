@@ -34,6 +34,12 @@ import {
   Offer,
   STORE_CONFIG,
 } from "@/lib/store";
+import {
+  apiGetProducts,
+  apiCreateProduct,
+  apiUpdateProduct,
+  apiDeleteProduct,
+} from "@/lib/api";
 
 // Admin credentials
 const ADMIN_USERS = [
@@ -111,10 +117,20 @@ const Admin = () => {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      setProducts(getProducts());
+    if (!isAuthenticated) return;
+
+    const loadData = async () => {
+      try {
+        const apiProducts = await apiGetProducts();
+        setProducts(apiProducts);
+        saveProducts(apiProducts);
+      } catch {
+        setProducts(getProducts());
+      }
       setOffers(getOffers());
-    }
+    };
+
+    loadData();
   }, [isAuthenticated]);
 
   const handleLogin = (e: React.FormEvent) => {
@@ -170,23 +186,47 @@ const Admin = () => {
       discount,
     };
 
-    let updatedProducts: Product[];
-    if (editingProduct) {
-      updatedProducts = products.map((p) => (p.id === editingProduct.id ? newProduct : p));
-    } else {
-      updatedProducts = [...products, newProduct];
-    }
+    const saveToServer = async () => {
+      try {
+        let saved: Product;
+        if (editingProduct) {
+          saved = await apiUpdateProduct(editingProduct.id, newProduct);
+        } else {
+          saved = await apiCreateProduct(newProduct);
+        }
 
-    setProducts(updatedProducts);
-    saveProducts(updatedProducts);
-    resetProductForm();
-    setIsProductDialogOpen(false);
+        let updatedProducts: Product[];
+        if (editingProduct) {
+          updatedProducts = products.map((p) => (p.id === editingProduct.id ? saved : p));
+        } else {
+          updatedProducts = [...products, saved];
+        }
+
+        setProducts(updatedProducts);
+        saveProducts(updatedProducts);
+        resetProductForm();
+        setIsProductDialogOpen(false);
+      } catch (error) {
+        console.error("Failed to save product", error);
+      }
+    };
+
+    void saveToServer();
   };
 
   const handleDeleteProduct = (id: string) => {
-    const updatedProducts = products.filter((p) => p.id !== id);
-    setProducts(updatedProducts);
-    saveProducts(updatedProducts);
+    const remove = async () => {
+      try {
+        await apiDeleteProduct(id);
+      } catch (error) {
+        console.error("Failed to delete product from API", error);
+      }
+      const updatedProducts = products.filter((p) => p.id !== id);
+      setProducts(updatedProducts);
+      saveProducts(updatedProducts);
+    };
+
+    void remove();
   };
 
   const handleEditProduct = (product: Product) => {

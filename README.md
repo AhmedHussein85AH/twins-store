@@ -185,9 +185,6 @@ export const STORE_CONFIG = {
 
 ## 🌐 النشر | Deployment
 
-### عبر Lovable
-اضغط على **Share → Publish** في واجهة Lovable.
-
 ### عبر Vercel/Netlify
 ```bash
 npm run build

@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getProducts, getCategories, Product } from "@/lib/store";
+import { getProducts, getCategories, Product, saveProducts } from "@/lib/store";
+import { apiGetProducts } from "@/lib/api";
 
 const ProductsSection = () => {
   const { t, language, dir } = useLanguage();
@@ -18,9 +19,23 @@ const ProductsSection = () => {
   const [displayCount, setDisplayCount] = useState(6);
 
   useEffect(() => {
-    setProducts(getProducts());
-    setCategories(getCategories(language));
-    setActiveCategory(language === "ar" ? "الكل" : "All");
+    const loadProducts = async () => {
+      try {
+        // أولاً جرّب تجيب من الـ API (مشترك لكل الناس)
+        const apiProducts = await apiGetProducts();
+        setProducts(apiProducts);
+        saveProducts(apiProducts); // كاش للمتصفح
+        setCategories(getCategories(language, apiProducts));
+      } catch {
+        // لو حصل أي مشكلة، استخدم البيانات المحلية القديمة (للأمان بس)
+        const local = getProducts();
+        setProducts(local);
+        setCategories(getCategories(language, local));
+      }
+      setActiveCategory(language === "ar" ? "الكل" : "All");
+    };
+
+    loadProducts();
   }, [language]);
 
   // Filter products

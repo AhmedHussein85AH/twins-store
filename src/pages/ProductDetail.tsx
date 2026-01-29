@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getProducts, Product, STORE_CONFIG } from "@/lib/store";
+import { apiGetProduct } from "@/lib/api";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
@@ -18,9 +19,23 @@ const ProductDetail = () => {
   const [currentImage, setCurrentImage] = useState(0);
 
   useEffect(() => {
-    const products = getProducts();
-    const found = products.find((p) => p.id === id);
-    setProduct(found || null);
+    const loadProduct = async () => {
+      if (!id) return;
+      try {
+        const fromApi = await apiGetProduct(id);
+        if (fromApi) {
+          setProduct(fromApi);
+          return;
+        }
+      } catch {
+        // ignore and fall back to local
+      }
+      const products = getProducts();
+      const found = products.find((p) => p.id === id);
+      setProduct(found || null);
+    };
+
+    loadProduct();
   }, [id]);
 
   if (!product) {

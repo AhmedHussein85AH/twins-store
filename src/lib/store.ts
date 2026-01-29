@@ -193,8 +193,11 @@ export const generateId = () => {
 };
 
 // Get categories
-export const getCategories = (language: "ar" | "en" = "ar"): string[] => {
-  const products = getProducts();
+export const getCategories = (
+  language: "ar" | "en" = "ar",
+  productsInput?: Product[]
+): string[] => {
+  const products = productsInput ?? getProducts();
   const categories = new Set<string>();
   products.forEach((p) => {
     categories.add(language === "ar" ? p.category : (p.categoryEn || p.category));
