@@ -1,7 +1,7 @@
 import type { Product } from "./store";
 
-// Use environment variable or fallback to localhost for development
-export const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+// For Vercel deployment - API on same domain
+export const API_BASE = import.meta.env.VITE_API_URL || "";
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
