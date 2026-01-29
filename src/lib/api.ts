@@ -1,6 +1,7 @@
 import type { Product } from "./store";
 
-export const API_BASE = "https://twins-store-production.up.railway.app";
+// Use environment variable or fallback to localhost for development
+export const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
